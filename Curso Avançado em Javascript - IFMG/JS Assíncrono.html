@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Semana 3 - Curso JS</title>
+    <style>
+      input {
+        height: 30px;
+        width: 400px;
+        margin: 20px;
+      }
+    </style>
+  </head>
+  <body>
+    <input id="usuario_nome" placeholder="Qual seu nome?" /><br />
+    <input
+      id="endereco_cep"
+      onfocusout="buscarCep()"
+      placeholder="Digite seu CEP"
+    /><br />
+    <input id="endereco_rua" placeholder="Digite sua rua" disabled /><br />
+    <input
+      id="endereco_bairro"
+      placeholder="Digite seu Bairro"
+      disabled
+    /><br />
+    <input
+      id="endereco_cidade"
+      placeholder="Digite sua Cidade"
+      disabled
+    /><br />
+    <input
+      id="endereco_estado"
+      placeholder="Digite seu Estado"
+      disabled
+    /><br />
+
+    <input type="file" onchange="showFile(this)" />
+    <button onclick="salvar()">Salvar</button>
+
+    <script>
+      function showFile(input) {
+        let file = input.files[0];
+        let reader = new FileReader();
+
+        reader.readAsText(file);
+
+        reader.onload = function () {
+          let data = JSON.parse(reader.result);
+          document.getElementById("usuario_nome").value = data.nome;
+          document.getElementById("endereco_cep").value = data.cep;
+          document.getElementById("endereco_rua").value = data.endereco;
+          document.getElementById("endereco_bairro").value = data.bairro;
+          document.getElementById("endereco_cidade").value = data.cidade;
+          document.getElementById("endereco_estado").value = data.estado;
+        };
+
+        reader.onerror = function () {
+          console.log(reader.error);
+        };
+      }
+
+      function salvar() {
+        let nome = document.getElementById("usuario_nome").value;
+        let cep = document.getElementById("endereco_cep").value;
+        let endereco = document.getElementById("endereco_rua").value;
+        let bairro = document.getElementById("endereco_bairro").value;
+        let cidade = document.getElementById("endereco_cidade").value;
+        let estado = document.getElementById("endereco_estado").value;
+
+        let data = {
+          nome: nome,
+          cep: cep,
+          endereco: endereco,
+          bairro: bairro,
+          cidade: cidade,
+          estado: estado,
+        };
+
+        let jsonData = JSON.stringify(data, null, 2);
+
+        let blob = new Blob([jsonData], { type: "application/json" });
+        let url = URL.createObjectURL(blob);
+        let a = document.createElement("a");
+        a.href = url;
+        a.download = "dados.json";
+        a.click();
+        URL.revokeObjectURL(url);
+      }
+
+      function buscarCep() {
+        let cep = document.getElementById("endereco_cep").value;
+        let cepLimpo = cep.replace(/\D/g, "");
+
+        if (cepLimpo.length !== 8) {
+          alert("CEP inválido. Digite 8 números.");
+          return;
+        }
+
+        let url = "https://brasilapi.com.br/api/cep/v1/" + cepLimpo;
+
+        fetch(url)
+          .then((response) => {
+            if (!response.ok) {
+              throw new Error("CEP não encontrado");
+            }
+            return response.json();
+          })
+          .then((data) => {
+            document.getElementById("endereco_rua").value = data.street;
+            document.getElementById("endereco_bairro").value =
+              data.neighborhood;
+            document.getElementById("endereco_cidade").value = data.city;
+            document.getElementById("endereco_estado").value = data.state;
+          })
+          .catch((error) => {
+            console.error("Erro ao buscar o CEP:", error);
+            alert("CEP não encontrado ou inválido. Tente novamente.");
+          });
+      }
+    </script>
+  </body>
+</html>

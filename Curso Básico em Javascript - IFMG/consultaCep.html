@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="PT-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Consulta CEP</title>
+  </head>
+  <body>
+     
+    <h1>Curso JS basico - Consulta de CEP</h1>
+       
+    <script>
+      function buscarCEP() {
+        let cep = prompt("Digite o CEP para consulta:");
+
+        let url = "https://brasilapi.com.br/api/cep/v1/" + cep;
+
+        fetch(url)
+          .then(function (response) {
+            if (!response.ok) {
+              throw new Error("CEP não encontrado ou inválido.");
+            }
+            return response.json();
+          })
+          .then(function (dados) {
+            console.log(dados);
+            document.body.innerHTML += `
+          <h2>Endereço Encontrado:</h2>
+          <p>Rua: ${dados.street}</p>
+          <p>Bairro: ${dados.neighborhood}</p>
+          <p>Cidade: ${dados.city}</p>
+          <p>Estado: ${dados.state}</p>
+        `;
+          })
+          .catch(function (error) {
+            console.error("Houve um problema com a requisição:", error);
+            alert(error.message);
+          });
+      }
+      buscarCEP();
+    </script>
+  </body>
+</html>

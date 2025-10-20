@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Curso avançado de JS - IFMG</title>
+  </head>
+  <body>
+    <h1>Olá! Digite seu nome:</h1>
+    <input id="nome" />
+    <p id="nomeUser">--------</p>
+    <script>
+      let nome = document.getElementById("nome");
+      nome.addEventListener("change", function () {
+        alert("Olá " + nome.value + ", seja bem vindo!");
+      });
+
+      nome.addEventListener("input", function () {
+        let nomeUser = document.getElementById("nomeUser");
+        nomeUser.innerHTML = " <b> Nome digitado: </b>" + nome.value;
+      });
+    </script>
+  </body>
+</html>
